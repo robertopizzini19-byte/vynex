@@ -11,7 +11,7 @@ from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, 
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_RIGHT
 import textwrap
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 class LinkedInCarouselGenerator:
@@ -33,7 +33,11 @@ class LinkedInCarouselGenerator:
         self.offerta = offerta_commerciale
         self.nome_agente = nome_agente
         self.azienda_cliente = azienda_cliente
-        self.timestamp = datetime.now().strftime("%d.%m.%Y")
+        # Use UTC (matching VYNEX's project-wide convention: all timestamps are
+        # stored/displayed as UTC). Prefer timezone-aware datetime.now(timezone.utc)
+        # over the deprecated datetime.utcnow(). The result is a naive UTC date
+        # string in "DD.MM.YYYY"; datetime.now() (local server tz) would diverge.
+        self.timestamp = datetime.now(timezone.utc).strftime("%d.%m.%Y")
 
     def _extract_key_info(self):
         """Estrae info critiche dai 3 documenti."""
