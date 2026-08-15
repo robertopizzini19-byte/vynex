@@ -31,8 +31,11 @@ except ImportError:
 # Import ritardato: la lifespan di main.py esegue init_db() (richiede Postgres).
 try:
     import main as _main
-except Exception as e:
-    print(f"SKIP: import main fallito ({e}) — serve DATABASE_URL Postgres")
+except (ImportError, RuntimeError) as e:
+    # ImportError: dipendenza mancante. RuntimeError: database.py rifiuta la
+    # DATABASE_URL (es. sqlite in prod). Entrambi = ambiente non pronto -> skip
+    # onesto. Qualunque ALTRA eccezione propaga e fa FALLIRE il run.
+    print(f"SKIP: import main fallito ({type(e).__name__}: {e}) — serve DATABASE_URL Postgres")
     sys.exit(0)
 
 DB_URL = os.getenv("DATABASE_URL", "")
@@ -106,9 +109,10 @@ with TestClient(_main.app) as client:
         check("non disponibili" in r.text or r.status_code == 500,
               "demo_result messaggio errore esplicito")
 
-    except Exception as e:
+    except (ImportError, OSError, RuntimeError) as e:
+        # setup DB fallito: e' un FAILURE reale (non uno skip).
         _failed += 1
-        print(f"FAIL setup lead DB: {e}")
+        print(f"FAIL setup lead DB: {type(e).__name__}: {e}")
 
     # --- CASO 2: demo_page (cookie) ---
     # D. cookie valido -> 200, form precompilato

@@ -38,7 +38,10 @@ def test_carousel_timestamp_is_utc_naive():
         f"il codice usa ancora il fuso locale del server"
     )
     # NON deve dipendere da timezone.localtime (controllo esplicito del valore)
-    local_today = datetime.now().strftime("%d.%m.%Y")
+    # datetime.now(timezone.utc).astimezone() = "adesso" nel fuso locale del
+    # server, timezone-aware (stesso istante, stessa data locale di
+    # datetime.now(), ma senza il naive-datetime warning DTZ005).
+    local_today = datetime.now(timezone.utc).astimezone().strftime("%d.%m.%Y")
     if local_today != utc_today:
         # se locale e UTC divergono, il test garantisce che abbiamo preso UTC
         assert ts == utc_today and ts != local_today
@@ -59,7 +62,7 @@ if __name__ == "__main__":
         try:
             fn()
             passed += 1
-        except Exception as e:
+        except AssertionError as e:
             failed += 1
             print(f"FAIL {fn.__name__}: {e}")
     print(f"\nPASSED: {passed}  FAILED: {failed}")
