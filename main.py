@@ -2851,7 +2851,7 @@ async def api_v1_generate(request: Request, db: AsyncSession = Depends(get_db)):
     user = await _auth_api_key(request, db)
     try:
         payload = await request.json()
-    except json.JSONDecodeError:
+    except _json.JSONDecodeError:
         raise HTTPException(400, "Body JSON richiesto")
     input_text = (payload.get("input_text") or "").strip()
     nome_agente = (payload.get("nome_agente") or user.full_name or "").strip()

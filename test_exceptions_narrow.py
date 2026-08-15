@@ -130,11 +130,38 @@ else:
             r = client.get(f"/demo/result/{tok2}/pdf")
             check(r.status_code == 404 and "Dati corrotti" in r.text, "demo_result_pdf JSON corrotto -> 404 Dati corrotti", f"({r.status_code})")
 
-            # --- CASO 3: api_generate_documents (richiede API key) ---
-            # La 400 su body non JSON è testabile anche senza lead:
-            r = client.post("/api/genera-documenti", data="{non json",
-                            headers={"Content-Type": "application/json"})
-            check(r.status_code == 400, "api_generate body non JSON -> 400", f"({r.status_code})")
+            # --- CASO 3: api_v1_generate (F821 regression) ---
+            # Crea User + APIKey validi, poi POST body non-JSON.
+            # Deve rispondere 400 (JSON non valido), NON 500/NameError.
+            from models import User as _User, APIKey as _APIKey
+            raw_key = "vx_test_f821_key_0000000000"
+            key_hash = _main._api_key_hash(raw_key)
+            async def _setup_api():
+                async with AsyncSessionLocal() as s:
+                    ex = (await s.execute(
+                        select(_APIKey).where(_APIKey.key_hash == key_hash))).scalar_one_or_none()
+                    if ex:
+                        await s.delete(ex); await s.commit()
+                    u = (await s.execute(select(_User).where(_User.email == "api@example.com"))).scalar_one_or_none()
+                    if not u:
+                        u = _User(email="api@example.com", full_name="API", is_active=True)
+                        s.add(u); await s.commit(); await s.refresh(u)
+                    ak = _APIKey(user_id=u.id, prefix="vx_test_", key_hash=key_hash)
+                    s.add(ak); await s.commit()
+                    return raw_key
+            api_key = asyncio.run(_setup_api())
+            headers = {"x-api-key": api_key, "Content-Type": "application/json"}
+            # body NON JSON -> deve essere 400, NON NameError/500
+            r = client.post("/api/v1/documents/generate",
+                            data="{non json", headers=headers)
+            check(r.status_code == 400, "api_v1_generate body non JSON -> 400 (no NameError)",
+                  f"(status={r.status_code}, body={r.text[:80]})")
+            # body JSON valido ma input_text corto -> 400 diverso (handler prosegue oltre il parse JSON)
+            r2 = client.post("/api/v1/documents/generate",
+                             data=_json.dumps({"input_text": "troppo corto"}), headers=headers)
+            check(r2.status_code in (400, 422, 200),
+                  "api_v1_generate JSON valido supera il parse (no NameError)",
+                  f"(status={r2.status_code})")
 
             # --- CASO 1: acquisition.save_source_attribution ---
             async def _setup_acq():
