@@ -1984,8 +1984,10 @@ async def demo_page(request: Request):
                     v = parsed.get(k) or ""
                     if isinstance(v, str):
                         draft[k] = v[:2100]
-        except Exception:
-            pass
+        except _json.JSONDecodeError:
+            # Cookie non trusted: un valore corrotto non deve rompere la pagina
+            # né esporre dati. Il fallback (form vuoto) è intenzionale.
+            logger.debug("demo_page: cookie vynex_demo_draft non valido (ignorato)")
     response = templates.TemplateResponse(
         "demo.html",
         {
@@ -2173,8 +2175,11 @@ async def demo_result(token: str, request: Request, db: AsyncSession = Depends(g
         )
     try:
         data = _json.loads(lead.demo_input)
-    except Exception:
-        return templates.TemplateResponse("404.html", {"request": request}, status_code=404)
+    except _json.JSONDecodeError:
+        # Il lead esiste (token valido) ma il suo demo_input è corrotto:
+        # NON è "non trovato" (404), bensì un errore dati osservabile.
+        logger.warning("demo_result: demo_input corrotto per lead=%s", lead.id)
+        raise HTTPException(500, "Dati del documento non disponibili")
     first_name = (lead.full_name or "").split(" ")[0] or lead.email.split("@")[0]
     return templates.TemplateResponse(
         "demo_result.html",
