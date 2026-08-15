@@ -121,7 +121,7 @@ def _ts(value) -> datetime | None:
         return None
     try:
         return datetime.utcfromtimestamp(int(value))
-    except Exception:
+    except ValueError:
         return None
 
 
