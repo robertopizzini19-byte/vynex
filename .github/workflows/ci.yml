@@ -27,9 +27,35 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
+
+    # Ephemeral, isolated PostgreSQL for this job only. Torn down with the
+    # runner: no external DB, no real credentials, no production data.
+    # postgres:16 matches the Supabase/Railway major used in production
+    # (asyncpg 0.30 driver, see requirements.txt).
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: vynex
+          POSTGRES_PASSWORD: vynex_ci_pw
+          POSTGRES_DB: vynex_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vynex -d vynex_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Postgres DSN for every DB-backed step. Schema creation is handled by
+      # the repo's OWN mechanism: main.py's lifespan calls database.init_db()
+      # (create_all + idempotent _PG_MIGRATIONS). No new migration tool.
+      PG_DATABASE_URL: "postgresql+asyncpg://vynex:vynex_ci_pw@127.0.0.1:5432/vynex_test"
+
     steps:
       # Actions are pinned to immutable commit SHAs, not moving tags.
       # Dependabot proposes bumps to the TAG: re-pin to the resolved commit SHA
@@ -55,10 +81,49 @@ jobs:
           DATABASE_URL: "sqlite+aiosqlite:///:memory:"
         run: python -c "import main; print('import ok')"
 
-      - name: Webhook unit tests
+      # ---------- UNIT (no DB service needed) ----------
+      - name: Unit — Resend webhook
         env:
           DATABASE_URL: "sqlite+aiosqlite:///./vynex_webhook_test.db"
         run: python test_resend_webhook.py
+
+      - name: Unit — timezone semantics
+        env:
+          DATABASE_URL: "sqlite+aiosqlite:///:memory:"
+        run: python test_timezone_semantics.py
+
+      # ---------- INTEGRATION (real Postgres, NO skips) ----------
+      # These two suites self-skip when DATABASE_URL is not Postgres. The
+      # service above guarantees it IS, so a skip here means the wiring broke:
+      # the guard step below turns a silent skip back into a hard failure.
+      - name: Integration — narrowed exceptions (incl. F821 regression)
+        env:
+          DATABASE_URL: ${{ env.PG_DATABASE_URL }}
+        run: |
+          set -o pipefail
+          python test_exceptions_narrow.py 2>&1 | tee narrow.log
+          # The F821 regression MUST have really executed: a non-JSON body
+          # POSTed to /api/v1/documents/generate must return 400, not NameError.
+          grep -q "PASS api_v1_generate body non JSON -> 400" narrow.log || {
+            echo "::error::F821 regression case did not run/pass — refusing to report success"
+            exit 1
+          }
+          grep -q "SKIPPED: 0" narrow.log || {
+            echo "::error::DB-backed cases were skipped despite the Postgres service"
+            exit 1
+          }
+
+      - name: Integration — demo error handling
+        env:
+          DATABASE_URL: ${{ env.PG_DATABASE_URL }}
+        run: |
+          set -o pipefail
+          python test_demo_error_handling.py 2>&1 | tee demo.log
+          grep -q "^SKIP:" demo.log && {
+            echo "::error::demo error handling skipped despite the Postgres service"
+            exit 1
+          }
+          exit 0
 
       # E2E runs against the live app and reaches out to Anthropic/Stripe.
       # It is a REAL gate: when a real ANTHROPIC_API_KEY secret is present the
