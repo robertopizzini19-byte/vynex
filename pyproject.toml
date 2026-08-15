@@ -1,0 +1,20 @@
+[tool.ruff]
+# VYNEX ruff configuration.
+#
+# Only FastAPI's dependency-injection pattern (B008) is suppressed, and ONLY in
+# the modules that declare FastAPI route dependencies. B008 ("function call in
+# argument default") is a FALSE POSITIVE for FastAPI: `Depends(get_db)` in a
+# route signature is evaluated lazily by FastAPI's dependency injector at request
+# time, not at import/function-definition time. This is the documented, intended,
+# and safe FastAPI pattern (https://fastapi.tiangolo.com/tutorial/dependencies/).
+#
+# We use a per-file ignore (not a global `ignore = ["B008"]`) so that a genuine
+# B008 in non-FastAPI code would still be reported. No other rule is silenced:
+# lint remains advisory in CI until the remaining findings (DTZ003, BLE001, etc.)
+# are remediated in later commits.
+target-version = "py311"
+
+[tool.ruff.lint.per-file-ignores]
+# Modules that use FastAPI `Depends(...)` in route/dependency signatures.
+"main.py" = ["B008"]
+"auth.py" = ["B008"]
