@@ -2,38 +2,28 @@
 
 Tutte le modifiche notevoli a VYNEX. Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/).
 
-> **Stato delle release:** il repository **non ha ancora alcun tag né release pubblica**
-> (verificato su GitHub: 0 tag, 0 release al 2026-08-15). Le sezioni qui sotto
-> documentano lo **stato funzionale del codice** così come esiste su `main`, ma non
-> corrispondono a versioni semver pubblicate. Il primo tag (es. `v0.1.0`) verrà creato
-> **solo** quando avremo deciso la LICENSE e il processo di release OSS — e le sue note
-> rifletteranno esclusivamente ciò che è realmente nel tag.
+> **Stato delle release:** questa sezione documenta la release `v0.1.0` preparata
+> nel branch OSS hardening; la data e il contenuto corrispondono alla release
+> prevista per questo commit.
 
-## [Unreleased]
+## [0.1.0] - 2026-08-15
 
-> Lavori di hardening OSS in corso sul branch `chore/oss-hardening`. Nessun commit
-> ancora effettuato su `main`; nessun tag creato.
+- **MIT License:** VYNEX è distribuito sotto MIT License (Copyright (c) 2026
+  Roberto Pizzini).
+- **Open-source boundary:** codice applicativo, test, documentazione tecnica,
+  CI, documentazione di sicurezza e documentazione di deploy rilasciati sotto
+  MIT. I materiali commerciali di go-to-market sono mantenuti separatamente e
+  non fanno parte della distribuzione OSS.
+- **CI / test hardening:** GitHub Actions pinnate a commit SHA; PostgreSQL
+  service per i test integration; test e guard anti-skip / F821; CodeQL SAST;
+  permissions esplicite.
+- **Repository governance:** `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`,
+  `PULL_REQUEST_TEMPLATE.md`, `SECURITY.md`.
 
-### Aggiunto (pronto nel branch, non ancora su main)
-- **Supply chain:** GitHub Actions pinnate a commit SHA immutabile
-  (`actions/checkout`, `actions/setup-python`, `github/codeql-action`) — verificate
-  contro l'API GitHub il 2026-08-15
-- **CI gating:** rimosso `continue-on-error` dai check reali (syntax/import/unit);
-  E2E è un gate reale quando è presente `ANTHROPIC_API_KEY` reale, altrimenti si
-  auto-salta in modo onesto (non passa su risultato fasullo)
-- **CI permissions:** `permissions: contents: read` esplicito per job
-- **SAST:** workflow CodeQL (Python) su push/PR/schedule settimanale
-- **Governance:** `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `PULL_REQUEST_TEMPLATE.md`
-- **SECURITY.md:** migliorata (pre-release, acknowledgments, scope)
-- **Docker:** `HEALTHCHECK` su `/health` coerente con Railway
-- **Test:** corretto assunto obsoleto in `tests_e2e.py` (redirect signup → `/benvenuto`)
-- **LICENSE:** aggiunta MIT License (Copyright (c) 2026 Roberto Pizzini)
+Nessun cambiamento di comportamento applicativo (comportamento commerciale VYNEX
+intatto, per istruzione esplicita).
 
 
-- Nessun cambiamento di comportamento applicativo (comportamento commerciale VYNEX
-  intatto, per istruzione esplicita).
-
----
 
 Le sezioni seguenti descrivono lo stato funzionale storico del codice **così come
 esiste oggi su `main`**, ma non sono (ancora) release taggate. Verranno spostite

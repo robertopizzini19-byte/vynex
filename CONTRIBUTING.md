@@ -3,11 +3,10 @@
 Grazie per il interesse nel contribuire a VYNEX. Questo documento descrive come
 lavorare sul repository in modo sicuro e riproducibile.
 
-> **Stato LICENSE:** il repository **non ha ancora una LICENSE**. La decisione
-> sulla licenza (e sul copyright holder) è pendente. Finché non viene aggiunta
-> una `LICENSE`, i contributi sono accettati con la premessa che il codice resti
-> di proprietà dell'autore originario fino a nuova comunicazione. Non fare
-> assunzioni sulla licenza futura.
+> **Licenza:** VYNEX è distribuito sotto la **MIT License** (Copyright (c) 2026
+> Roberto Pizzini). Vedi [`LICENSE`](LICENSE) e la sezione *Open-source boundary*
+> in [`README.md`](README.md). I contributi sono accettati secondo i termini della
+> MIT License.
 
 ## Come iniziare
 
