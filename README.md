@@ -99,16 +99,29 @@ Politica di divulgazione e misure in campo: [SECURITY.md](SECURITY.md).
 In sintesi: HSTS/CSP/X-Frame-Options, rate limiting, CSRF origin check,
 bcrypt 12 round, JWT httpOnly, webhook con verifica firma, SQL parametrizzata.
 
+## License
+
+VYNEX is released under the MIT License.
+
+Copyright (c) 2026 Roberto Pizzini.
+
+See [LICENSE](LICENSE) for the full license text.
+
+## Open-source boundary
+
+The VYNEX application code, tests, technical documentation, CI configuration,
+security documentation, and deployment documentation in this repository are
+released under the MIT License.
+
+Commercial go-to-market materials are maintained separately and are not part
+of the open-source distribution.
+
 ## Contributing
 
 Vedi [CONTRIBUTING.md](CONTRIBUTING.md) per setup, test e workflow delle PR.
 Codice di condotta: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 
-> **Licenza:** ancora da definire. Nessun file `LICENSE` è stato aggiunto finché
-> non viene decisa la licenza (e il copyright holder). Il repository non è al
-> momento rilasciato sotto alcuna licenza OSS.
 
-## Roadmap
 
 - Primo tag semver OSS (`v0.1.0`) con release notes basate su funzionalità reali
 - Maggior copertura di test (oggi: 9 unit test offline su webhook Resend)

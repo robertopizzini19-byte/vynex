@@ -27,12 +27,9 @@ Tutte le modifiche notevoli a VYNEX. Formato: [Keep a Changelog](https://keepach
 - **SECURITY.md:** migliorata (pre-release, acknowledgments, scope)
 - **Docker:** `HEALTHCHECK` su `/health` coerente con Railway
 - **Test:** corretto assunto obsoleto in `tests_e2e.py` (redirect signup → `/benvenuto`)
+- **LICENSE:** aggiunta MIT License (Copyright (c) 2026 Roberto Pizzini)
 
-### In sospeso (decisione richiesta)
-- **LICENSE:** NON aggiunta ancora. Decisione sulla licenza (e copyright holder)
-  rimandata finché non concordata — nessun file LICENSE creato.
 
-### Cambiato
 - Nessun cambiamento di comportamento applicativo (comportamento commerciale VYNEX
   intatto, per istruzione esplicita).
 
