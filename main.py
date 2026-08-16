@@ -1984,8 +1984,10 @@ async def demo_page(request: Request):
                     v = parsed.get(k) or ""
                     if isinstance(v, str):
                         draft[k] = v[:2100]
-        except Exception:
-            pass
+        except _json.JSONDecodeError:
+            # Cookie non trusted: un valore corrotto non deve rompere la pagina
+            # né esporre dati. Il fallback (form vuoto) è intenzionale.
+            logger.debug("demo_page: cookie vynex_demo_draft non valido (ignorato)")
     response = templates.TemplateResponse(
         "demo.html",
         {
@@ -2173,8 +2175,11 @@ async def demo_result(token: str, request: Request, db: AsyncSession = Depends(g
         )
     try:
         data = _json.loads(lead.demo_input)
-    except Exception:
-        return templates.TemplateResponse("404.html", {"request": request}, status_code=404)
+    except _json.JSONDecodeError:
+        # Il lead esiste (token valido) ma il suo demo_input è corrotto:
+        # NON è "non trovato" (404), bensì un errore dati osservabile.
+        logger.warning("demo_result: demo_input corrotto per lead=%s", lead.id)
+        raise HTTPException(500, "Dati del documento non disponibili")
     first_name = (lead.full_name or "").split(" ")[0] or lead.email.split("@")[0]
     return templates.TemplateResponse(
         "demo_result.html",
@@ -2197,7 +2202,7 @@ async def demo_result_pdf(token: str, db: AsyncSession = Depends(get_db)):
         raise HTTPException(404, "Documenti non disponibili")
     try:
         data = _json.loads(lead.demo_input)
-    except Exception:
+    except _json.JSONDecodeError:
         raise HTTPException(404, "Dati corrotti")
 
     from reportlab.lib.pagesizes import A4
@@ -2846,7 +2851,7 @@ async def api_v1_generate(request: Request, db: AsyncSession = Depends(get_db)):
     user = await _auth_api_key(request, db)
     try:
         payload = await request.json()
-    except Exception:
+    except _json.JSONDecodeError:
         raise HTTPException(400, "Body JSON richiesto")
     input_text = (payload.get("input_text") or "").strip()
     nome_agente = (payload.get("nome_agente") or user.full_name or "").strip()

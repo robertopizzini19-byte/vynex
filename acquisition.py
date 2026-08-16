@@ -120,9 +120,9 @@ async def save_source_attribution(
     try:
         import json as _j
         data = _j.loads(utm_cookie)
-        if not isinstance(data, dict):
-            return
-    except Exception:
+    except _j.JSONDecodeError:
+        return
+    if not isinstance(data, dict):
         return
 
     if not any(data.get(k) for k in ("utm_source", "utm_campaign", "first_referer")):

@@ -126,8 +126,6 @@ async def run_test(name, coro):
         ok(name)
     except AssertionError as e:
         fail(name, str(e))
-    except Exception as e:
-        fail(name, f"unexpected {type(e).__name__}: {e}")
 
 
 # ─── tests ───────────────────────────────────────────────────────────────────

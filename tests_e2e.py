@@ -131,7 +131,9 @@ async def run():
             "full_name": "Mario Rossi",
             "accept_terms": "on",
         })
-        if r.status_code == 302 and r.headers.get("location") == "/dashboard":
+        # Post-signup redirect target is /benvenuto (4-step onboarding),
+        # not /dashboard — see main.py redirect_with_cookie("/benvenuto", token).
+        if r.status_code == 302 and r.headers.get("location") == "/benvenuto":
             cookie = r.cookies.get("access_token")
             if cookie:
                 passed("signup ok", f"cookie set len={len(cookie)}")
